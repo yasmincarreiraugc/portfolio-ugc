@@ -230,10 +230,15 @@ h1 span{display:block}
 /* ---------- NATAL: pisca-pisca colorido e árvore atrás da foto da capa, neve caindo no site todo ----------
    Para tirar depois do Natal: apague o <div class="pisca">, a <img class="arvore-natal">, o <div class="neve"> e o script "NATAL" no fim da página. */
 /* o pisca e a árvore passam um pouco da foto, até a borda do cartão branco */
-.capa-foto:has(.pisca){overflow:visible;clip-path:inset(0 calc(-1 * var(--borda-d,0px)) 0 calc(-1 * var(--borda-e,0px)))}
+.capa-foto:has(.pisca){overflow:visible;clip-path:inset(calc(-1 * var(--borda-c,0px)) calc(-1 * var(--borda-d,0px)) 0 calc(-1 * var(--borda-e,0px)))}
 .pisca{position:absolute;inset:0;left:calc(-1 * var(--borda-e,0px));right:calc(-1 * var(--borda-d,0px));z-index:0;pointer-events:none}
 .pisca svg{position:absolute;left:0;top:0;width:100%;overflow:visible}
 .pisca .fio{fill:none;stroke:#1fc46a;stroke-width:2.6;stroke-linecap:round}
+/* pedaço do fio dentro do topo branco (só no computador); some quando a página rola */
+.pisca-topo{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;transition:opacity .3s}
+.pisca-topo svg{display:block}
+.pisca-topo .fio{fill:none;stroke:#1fc46a;stroke-width:2.6;stroke-linecap:round}
+.topo.rolou .pisca-topo{opacity:0}
 .pisca .soquete{fill:#1fc46a}
 .pisca .lampada{fill:currentColor;filter:drop-shadow(0 0 3px currentColor);animation:trocar-cor 3.5s step-end infinite}
 .pisca .brilho{fill:#fff;opacity:.45}
@@ -850,30 +855,50 @@ document.querySelectorAll(".revela").forEach(el => obs ? obs.observe(el) : el.cl
   const cores = ["#e0263a", "#f2562b", "#f9c22e", "#13924a", "#3ea6f5"];
   const foto = pisca && pisca.closest(".capa-foto"), painel = foto && foto.closest(".painel");
   const arvore = foto && foto.querySelector(".arvore-natal"), fotoMinha = foto && foto.querySelector("img:not(.arvore-natal)");
+  const topo = document.querySelector(".topo");
+  const linkHistoria = topo && [...topo.querySelectorAll("a")].find(a => /hist/i.test(a.textContent));
+  let pedacoTopo = null;
   const montarPisca = () => {
     const W = pisca.clientWidth, H = pisca.clientHeight;
     if (!W) return;
     const y0 = 4, curva = Math.min(H * .18, W * .2), esc = W < 500 ? .8 : 1;
-    // curva do fio: sai encostado na borda branca da esquerda, desce no meio (atrás de mim) e sobe até a borda da direita
-    const ponto = t => { const u = 1 - t; return [2 * u * t * W / 2 + t * t * W, u * u * y0 + 2 * u * t * (y0 + 2 * curva) + t * t * y0]; };
-    const direcao = t => [W, 2 * (1 - t) * 2 * curva - 2 * t * 2 * curva];
-    const n = Math.max(9, Math.round(W / 28));
-    let h = `<path class="fio" d="M0 ${y0} Q${W / 2} ${y0 + 2 * curva} ${W} ${y0}"/>`;
+    const pr = pisca.getBoundingClientRect();
+    // no computador (menu aparecendo): o fio sobe e termina na borda branca de cima, antes do "Minha história"
+    let x2 = W, y2 = y0, cx = W / 2, cy = y0 + 2 * curva, sobe = false;
+    if (topo && linkHistoria && linkHistoria.offsetWidth && innerWidth >= 900) {
+      const l = linkHistoria.getBoundingClientRect(), t = topo.getBoundingClientRect();
+      x2 = l.left - 18 - pr.left; y2 = t.top - pr.top; cx = x2 * .45; cy = y0 + 2.3 * curva; sobe = true;
+    }
+    const ponto = t => { const u = 1 - t; return [2 * u * t * cx + t * t * x2, u * u * y0 + 2 * u * t * cy + t * t * y2]; };
+    const direcao = t => [2 * (1 - t) * cx + 2 * t * (x2 - cx), 2 * (1 - t) * (cy - y0) + 2 * t * (y2 - cy)];
+    const caminho = `M0 ${y0} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    const n = Math.max(9, Math.round(W / 28)), limiteX = W - 8;
+    let h = `<path class="fio" d="${caminho}"/>`, k = 0;
     for (let i = 0; i < n; i++) {
       const t = (i + .5) / n, [x, y] = ponto(t), [dx, dy] = direcao(t);
-      const giro = Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 ? 180 : 0) + (i % 2 ? -8 : 8);
+      // a parte que sobe por cima das letras fica só com o fio verde, sem lâmpadas
+      if (sobe && (y < 10 || x > limiteX)) continue;
+      const giro = Math.atan2(dy, dx) * 180 / Math.PI + (k % 2 ? 180 : 0) + (k % 2 ? -8 : 8);
       h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(1)}) scale(${esc})">` +
         `<rect class="soquete" x="-2.8" y="-1" width="5.6" height="7.5" rx="1.2"/>` +
-        `<path class="lampada" style="color:${cores[(i * 2) % 5]};animation-delay:${-((i * 1.4) % 3.5).toFixed(1)}s" d="M-3.8 6 C-7.5 11 -6.5 17.5 0 24.5 C6.5 17.5 7.5 11 3.8 6Z"/>` +
+        `<path class="lampada" style="color:${cores[(k * 2) % 5]};animation-delay:${-((k * 1.4) % 3.5).toFixed(1)}s" d="M-3.8 6 C-7.5 11 -6.5 17.5 0 24.5 C6.5 17.5 7.5 11 3.8 6Z"/>` +
         `<ellipse class="brilho" cx="-2" cy="12" rx="1.2" ry="3.2"/></g>`;
+      k++;
     }
     pisca.innerHTML = `<svg width="${W}" height="${Math.ceil(y0 + 2 * curva + 30)}">${h}</svg>`;
+    // o pedaço do fio que passa pelo topo branco (onde fica o menu) é desenhado dentro do topo
+    if (sobe) {
+      if (!pedacoTopo) { pedacoTopo = document.createElement("div"); pedacoTopo.className = "pisca-topo"; pedacoTopo.setAttribute("aria-hidden", "true"); topo.prepend(pedacoTopo); }
+      const t = topo.getBoundingClientRect();
+      pedacoTopo.innerHTML = `<svg width="${t.width}" height="${t.height}"><path class="fio" transform="translate(${(pr.left - t.left).toFixed(1)} ${(pr.top - t.top).toFixed(1)})" d="${caminho}"/></svg>`;
+    } else if (pedacoTopo) pedacoTopo.innerHTML = "";
   };
   // estica o pisca até a borda do cartão branco e esconde a parte da árvore que fica atrás de mim (usa o recorte da minha foto)
   const alinhar = () => {
     if (foto && painel) {
       const f = foto.getBoundingClientRect(), p = painel.getBoundingClientRect(), e = Math.max(0, f.left - p.left);
       foto.style.setProperty("--borda-e", `${e}px`);
+      foto.style.setProperty("--borda-c", `${Math.max(0, f.top - p.top)}px`);
       foto.style.setProperty("--borda-d", `${Math.max(0, Math.min(p.right - f.right, e))}px`);
     }
     montarPisca();
