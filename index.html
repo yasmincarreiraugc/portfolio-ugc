@@ -223,20 +223,9 @@ h1 span{display:block}
 .pilula:hover{transform:translateX(3px)}
 .pilula b{display:block;font-size:15px}
 .pilula .seta{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--tinta);font-weight:700}
-/* enfeites de Natal da caixinha de destaque (para tirar depois do Natal, apague a classe "natal" e os elementos .enfeite) */
-.destaque.natal{padding-top:38px;overflow:visible}
-.destaque.natal > div, .destaque.natal .pilula{position:relative;z-index:1}
-.enfeite{position:absolute;pointer-events:none}
-.enfeite-varal{top:0;left:16px;width:min(62%,260px);height:auto;overflow:visible}
-.enfeite-varal .bola{transform-box:fill-box;transform-origin:50% 0;animation:balancar 3.2s ease-in-out infinite}
-.enfeite-varal .bola:nth-of-type(2n){animation-delay:-1.6s}
-@keyframes balancar{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.enfeite-neve{width:14px;height:14px;fill:#fff;opacity:.85}
-.enfeite-neve.n1{top:50px;right:26px}
-.enfeite-neve.n2{top:34px;right:112px;width:10px;height:10px}
-.enfeite-neve.n3{top:78px;right:58px;width:12px;height:12px}
-.destaque h2 .azevinho{display:inline-block;width:1em;height:1em;margin-left:.12em;vertical-align:-.05em;overflow:visible}
-@media (prefers-reduced-motion:reduce){.enfeite-varal .bola{animation:none}}
+/* Papai Noel espiando por cima do botão preto (para tirar depois do Natal, apague a <img class="noel">) */
+.noel{display:block;width:min(62%,230px);height:auto;margin:6px auto calc(min(62%,230px) * -.097);position:relative;z-index:2;pointer-events:none}
+.noel + .pilula{position:relative;z-index:1;padding-top:24px}
 
 /* ---------- grade de blocos ---------- */
 .grade{display:grid;gap:22px;margin-top:44px}
