@@ -509,13 +509,8 @@ h1 span{display:block}
   <section class="miolo capa" aria-label="Apresentação">
     <!-- FOTO DA CAPA: para trocar, mude o arquivo abaixo -->
     <div class="capa-foto">
-      <!-- NATAL: pisca-pisca atrás da foto (as luzinhas são colocadas pelo script "NATAL") -->
-      <svg class="pisca" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true">
-        <defs><radialGradient id="piscaBrilho"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs>
-        <path d="M-10 40 Q120 95 250 30 T420 20"/>
-        <path d="M-10 120 Q90 160 200 120 T420 90"/>
-        <path d="M-10 230 Q140 290 280 220 T420 200"/>
-      </svg>
+      <!-- NATAL: pisca de cortina atrás da foto (os fios são colocados pelo script "NATAL") -->
+      <div class="pisca" aria-hidden="true"></div>
       <img src="fotos/capa-perfil.webp" alt="Yasmin Carreira sorrindo, de blusa rosa" width="781" height="1448" fetchpriority="high">
       <!-- EDITAR: caixinhas que flutuam devagar em cima da foto -->
       <span class="capa-ola vidro">Olá, sou a Yasmin!</span>
