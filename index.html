@@ -831,5 +831,37 @@ const obs = "IntersectionObserver" in window && new IntersectionObserver(es => e
 document.querySelectorAll(".revela").forEach(el => obs ? obs.observe(el) : el.classList.add("visivel"));
 </script>
 <script src="/contador.js" defer></script>
+<!-- NATAL: neve caindo no site todo -->
+<div class="neve" aria-hidden="true"></div>
+<script>
+/* NATAL: coloca as luzinhas ao longo dos fios do pisca-pisca e cria os flocos de neve */
+(() => {
+  const ns = "http://www.w3.org/2000/svg";
+  const pisca = document.querySelector(".pisca");
+  if (pisca) pisca.querySelectorAll("path").forEach((fio, f) => {
+    const total = fio.getTotalLength(), passo = 34;
+    for (let d = 10, i = 0; d < total; d += passo, i++) {
+      const p = fio.getPointAtLength(d), g = document.createElementNS(ns, "g");
+      g.style.animationDelay = `${-((i * 7 + f * 3) % 13) / 5}s`;
+      g.innerHTML = `<ellipse class="brilho" cx="${p.x}" cy="${p.y}" rx="11" ry="10.5"/><ellipse class="luz" cx="${p.x}" cy="${p.y}" rx="3.2" ry="3"/>`;
+      pisca.appendChild(g);
+    }
+  });
+  const neve = document.querySelector(".neve");
+  if (!neve || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const floco = `<path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M12 5l-2.5-2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5.6 8.3l-3.4.9M5.6 8.3l-.9-3.4M18.4 15.7l3.4-.9M18.4 15.7l.9 3.4M5.6 15.7l-.9 3.4M5.6 15.7l-3.4-.9M18.4 8.3l.9-3.4M18.4 8.3l3.4.9"/>`;
+  const qtd = innerWidth < 700 ? 16 : 26;
+  for (let i = 0; i < qtd; i++) {
+    const s = document.createElementNS(ns, "svg"), t = 8 + Math.random() * 14;
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.innerHTML = floco;
+    const tam = 9 + Math.random() * 13;
+    Object.assign(s.style, { left: `${Math.random() * 100}%`, width: `${tam}px`, height: `${tam}px`, opacity: (.55 + Math.random() * .4).toFixed(2),
+      animationDuration: `${t}s`, animationDelay: `${-Math.random() * t}s` });
+    s.style.setProperty("--balanco", `${(Math.random() * 60 - 30).toFixed(0)}px`);
+    neve.appendChild(s);
+  }
+})();
+</script>
 </body>
 </html>
