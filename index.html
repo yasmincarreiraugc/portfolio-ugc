@@ -228,13 +228,22 @@ h1 span{display:block}
 .noel + .pilula{position:relative;z-index:1;padding-top:24px}
 
 /* ---------- NATAL: pisca-pisca atrás da foto da capa e neve caindo no site todo ----------
-   Para tirar depois do Natal: apague o <svg class="pisca">, o <div class="neve"> e o script "NATAL" no fim da página. */
-.pisca{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
-.pisca path{fill:none;stroke:#e9cf86;stroke-width:1.2;opacity:.9}
-.pisca .luz{fill:#ffe089;stroke:#f5c84c;stroke-width:.6}
-.pisca .brilho{fill:url(#piscaBrilho)}
-.pisca g{animation:piscar 2.6s ease-in-out infinite}
-@keyframes piscar{0%,100%{opacity:1}50%{opacity:.45}}
+   Para tirar depois do Natal: apague o <div class="pisca">, o <div class="neve"> e o script "NATAL" no fim da página. */
+/* pisca de cortina: fios descendo do topo branco, com estrela ou árvore na ponta (na altura do ombro), atrás da foto */
+.pisca{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pisca .fio{
+  position:absolute;top:0;width:14px;transform:translateX(-50%);
+  background:
+    radial-gradient(circle,#fffaf0 0 1.6px,#ffd76e 2.6px,rgba(255,205,100,.45) 4.2px,transparent 7px) 50% 6px/14px 30px repeat-y,
+    linear-gradient(#ecd9a2,#ecd9a2) 50% 0/1.4px 100% no-repeat;
+  animation:piscar 2.8s ease-in-out infinite;
+}
+.pisca .fio svg{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);overflow:visible;
+  filter:drop-shadow(0 0 2.5px rgba(255,186,60,.95)) drop-shadow(0 0 9px rgba(255,200,90,.65))}
+.pisca .fio svg path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pisca .fio svg .base{stroke:#f4cd6c;stroke-width:2.6}
+.pisca .fio svg .lampadas{stroke:#fffaf0;stroke-width:3.2;stroke-dasharray:0 5.5}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:.6}}
 .neve{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .neve svg{position:absolute;top:-6vh;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(140,150,170,.45));animation:cair linear infinite}
 @keyframes cair{
