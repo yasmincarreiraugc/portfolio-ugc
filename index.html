@@ -860,6 +860,22 @@ document.querySelectorAll(".revela").forEach(el => obs ? obs.observe(el) : el.cl
     fio.innerHTML = `<svg width="${f.w}" height="${f.h}" viewBox="${f.vb}"><path class="base" d="${f.d}"/><path class="lampadas" d="${f.d}"/></svg>`;
     pisca.appendChild(fio);
   });
+  // o mesmo fio continua para cima, dentro do topo branco onde fica o nome, alinhado com o fio da foto
+  const piscaTopo = document.querySelector(".pisca-topo");
+  if (pisca && piscaTopo) {
+    const pedacos = fios.map((_, i) => {
+      const p = document.createElement("div");
+      p.className = "fio";
+      p.style.animationDelay = `${-(i * 0.9) % 2.8}s`;
+      return piscaTopo.appendChild(p);
+    });
+    const alinhar = () => {
+      const foto = pisca.getBoundingClientRect(), topoR = piscaTopo.getBoundingClientRect();
+      fios.forEach(([x], i) => pedacos[i].style.left = `${foto.left - topoR.left + foto.width * x / 100}px`);
+    };
+    alinhar();
+    addEventListener("resize", alinhar);
+  }
   const neve = document.querySelector(".neve");
   if (!neve || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const floco = `<path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M12 5l-2.5-2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5.6 8.3l-3.4.9M5.6 8.3l-.9-3.4M18.4 15.7l3.4-.9M18.4 15.7l.9 3.4M5.6 15.7l-.9 3.4M5.6 15.7l-3.4-.9M18.4 8.3l.9-3.4M18.4 8.3l3.4.9"/>`;
