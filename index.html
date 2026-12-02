@@ -427,7 +427,9 @@ h1 span{display:block}
   .pilula{min-width:0;padding:6px 6px 6px 18px;font-size:12px;gap:14px}
   /* NATAL no computador: Papai Noel em cima do botão preto, na coluna da direita */
   .destaque:has(.noel){row-gap:0}
-  .destaque:has(.noel) > div{grid-column:1;grid-row:1 / span 2}
+  .destaque:has(.noel) > div{grid-column:1;grid-row:1 / span 2;justify-self:center;text-align:center}
+  .destaque:has(.noel) small{font-size:15px;letter-spacing:.16em}
+  .destaque:has(.noel) h2{font-size:84px;margin-top:6px;-webkit-text-stroke:1.5px var(--tinta);text-shadow:4px 4px 0 var(--tinta)}
   .noel{grid-column:2;grid-row:1;align-self:end;width:190px;margin:-6px auto -18px}
   .noel + .pilula{grid-column:2;grid-row:2;padding-top:18px}
   .pilula b{font-size:13.5px}
