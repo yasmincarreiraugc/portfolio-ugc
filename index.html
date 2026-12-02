@@ -229,7 +229,9 @@ h1 span{display:block}
 
 /* ---------- NATAL: pisca-pisca colorido e árvore atrás da foto da capa, neve caindo no site todo ----------
    Para tirar depois do Natal: apague o <div class="pisca">, a <img class="arvore-natal">, o <div class="neve"> e o script "NATAL" no fim da página. */
-.pisca{position:absolute;inset:0;z-index:0;pointer-events:none}
+/* o pisca e a árvore passam um pouco da foto, até a borda do cartão branco */
+.capa-foto:has(.pisca){overflow:visible;clip-path:inset(0 calc(-1 * var(--borda-d,0px)) 0 calc(-1 * var(--borda-e,0px)))}
+.pisca{position:absolute;inset:0;left:calc(-1 * var(--borda-e,0px));right:calc(-1 * var(--borda-d,0px));z-index:0;pointer-events:none}
 .pisca svg{position:absolute;left:0;top:0;width:100%;overflow:visible}
 .pisca .fio{fill:none;stroke:#1fc46a;stroke-width:2.6;stroke-linecap:round}
 .pisca .soquete{fill:#1fc46a}
@@ -238,7 +240,7 @@ h1 span{display:block}
 @keyframes trocar-cor{0%{color:#e0263a}20%{color:#f2562b}40%{color:#f9c22e}60%{color:#13924a}80%{color:#3ea6f5}}
 @media (prefers-reduced-motion:reduce){.pisca .lampada{animation:none}}
 /* árvore de Natal clarinha no canto esquerdo, atrás da foto */
-.capa-foto > .arvore-natal{position:absolute;z-index:0;left:-3%;right:auto;top:auto;bottom:4%;margin:0;height:56%;width:auto;max-width:none;opacity:.35;pointer-events:none;-webkit-mask-image:none;mask-image:none}
+.capa-foto > .arvore-natal{position:absolute;z-index:0;left:calc(-1 * var(--borda-e,0px) - 10px);right:auto;top:auto;bottom:4%;margin:0;height:56%;width:auto;max-width:none;opacity:.35;pointer-events:none;-webkit-mask-image:none;mask-image:none}
 .neve{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .neve svg{position:absolute;top:-6vh;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(140,150,170,.45));animation:cair linear infinite}
 @keyframes cair{
@@ -846,15 +848,17 @@ document.querySelectorAll(".revela").forEach(el => obs ? obs.observe(el) : el.cl
   const ns = "http://www.w3.org/2000/svg";
   const pisca = document.querySelector(".pisca");
   const cores = ["#e0263a", "#f2562b", "#f9c22e", "#13924a", "#3ea6f5"];
+  const foto = pisca && pisca.closest(".capa-foto"), painel = foto && foto.closest(".painel");
+  const arvore = foto && foto.querySelector(".arvore-natal"), fotoMinha = foto && foto.querySelector("img:not(.arvore-natal)");
   const montarPisca = () => {
     const W = pisca.clientWidth, H = pisca.clientHeight;
     if (!W) return;
     const y0 = 4, curva = Math.min(H * .18, W * .2), esc = W < 500 ? .8 : 1;
-    // curva do fio: sai do canto esquerdo, desce no meio (atrás de mim) e sobe no canto direito
-    const ponto = t => { const u = 1 - t; return [u * u * -10 + 2 * u * t * W / 2 + t * t * (W + 10), u * u * y0 + 2 * u * t * (y0 + 2 * curva) + t * t * y0]; };
-    const direcao = t => [2 * (1 - t) * (W / 2 + 10) + 2 * t * (W / 2 + 10), 2 * (1 - t) * 2 * curva - 2 * t * 2 * curva];
+    // curva do fio: sai encostado na borda branca da esquerda, desce no meio (atrás de mim) e sobe até a borda da direita
+    const ponto = t => { const u = 1 - t; return [2 * u * t * W / 2 + t * t * W, u * u * y0 + 2 * u * t * (y0 + 2 * curva) + t * t * y0]; };
+    const direcao = t => [W, 2 * (1 - t) * 2 * curva - 2 * t * 2 * curva];
     const n = Math.max(9, Math.round(W / 28));
-    let h = `<path class="fio" d="M-10 ${y0} Q${W / 2} ${y0 + 2 * curva} ${W + 10} ${y0}"/>`;
+    let h = `<path class="fio" d="M0 ${y0} Q${W / 2} ${y0 + 2 * curva} ${W} ${y0}"/>`;
     for (let i = 0; i < n; i++) {
       const t = (i + .5) / n, [x, y] = ponto(t), [dx, dy] = direcao(t);
       const giro = Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 ? 180 : 0) + (i % 2 ? -8 : 8);
@@ -865,10 +869,29 @@ document.querySelectorAll(".revela").forEach(el => obs ? obs.observe(el) : el.cl
     }
     pisca.innerHTML = `<svg width="${W}" height="${Math.ceil(y0 + 2 * curva + 30)}">${h}</svg>`;
   };
-  if (pisca) {
+  // estica o pisca até a borda do cartão branco e esconde a parte da árvore que fica atrás de mim (usa o recorte da minha foto)
+  const alinhar = () => {
+    if (foto && painel) {
+      const f = foto.getBoundingClientRect(), p = painel.getBoundingClientRect(), e = Math.max(0, f.left - p.left);
+      foto.style.setProperty("--borda-e", `${e}px`);
+      foto.style.setProperty("--borda-d", `${Math.max(0, Math.min(p.right - f.right, e))}px`);
+    }
     montarPisca();
-    let ultimaLargura = pisca.clientWidth;
-    addEventListener("resize", () => { if (pisca.clientWidth !== ultimaLargura) { ultimaLargura = pisca.clientWidth; montarPisca(); } });
+    if (arvore && fotoMinha && fotoMinha.complete) {
+      const a = arvore.getBoundingClientRect(), m = fotoMinha.getBoundingClientRect();
+      Object.assign(arvore.style, {
+        webkitMaskImage: `linear-gradient(#000,#000), url("${fotoMinha.currentSrc || fotoMinha.src}")`, maskImage: `linear-gradient(#000,#000), url("${fotoMinha.currentSrc || fotoMinha.src}")`,
+        webkitMaskSize: `100% 100%, ${m.width}px ${m.height}px`, maskSize: `100% 100%, ${m.width}px ${m.height}px`,
+        webkitMaskPosition: `0 0, ${m.left - a.left}px ${m.top - a.top}px`, maskPosition: `0 0, ${m.left - a.left}px ${m.top - a.top}px`,
+        webkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", webkitMaskComposite: "xor", maskComposite: "exclude"
+      });
+    }
+  };
+  if (pisca) {
+    alinhar();
+    if (fotoMinha && !fotoMinha.complete) fotoMinha.addEventListener("load", alinhar);
+    if (arvore && !arvore.complete) arvore.addEventListener("load", alinhar);
+    addEventListener("resize", alinhar);
   }
   const neve = document.querySelector(".neve");
   if (!neve || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
