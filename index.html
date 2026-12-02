@@ -231,7 +231,7 @@ h1 span{display:block}
    Para tirar depois do Natal: apague o <div class="pisca">, o <div class="neve"> e o script "NATAL" no fim da página. */
 /* pisca de cortina: fios descendo do topo branco, com estrela ou árvore na ponta (na altura do ombro), atrás da foto */
 .pisca{position:absolute;inset:0;z-index:0;pointer-events:none}
-.pisca .fio{
+.pisca .fio,.pisca-topo .fio{
   position:absolute;top:0;width:14px;transform:translateX(-50%);
   background:
     radial-gradient(circle,#fffaf0 0 1.6px,#ffd76e 2.6px,rgba(255,205,100,.45) 4.2px,transparent 7px) 50% 6px/14px 30px repeat-y,
