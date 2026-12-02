@@ -224,8 +224,25 @@ h1 span{display:block}
 .pilula b{display:block;font-size:15px}
 .pilula .seta{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--tinta);font-weight:700}
 /* Papai Noel espiando por cima do botão preto (para tirar depois do Natal, apague a <img class="noel">) */
-.noel{display:block;width:min(62%,230px);height:auto;margin:6px auto calc(min(62%,230px) * -.097);position:relative;z-index:2;pointer-events:none}
+.noel{display:block;width:min(62%,230px);height:auto;margin:-26px 2px calc(min(62%,230px) * -.097) auto;position:relative;z-index:2;pointer-events:none}
 .noel + .pilula{position:relative;z-index:1;padding-top:24px}
+
+/* ---------- NATAL: pisca-pisca atrás da foto da capa e neve caindo no site todo ----------
+   Para tirar depois do Natal: apague o <svg class="pisca">, o <div class="neve"> e o script "NATAL" no fim da página. */
+.pisca{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.pisca path{fill:none;stroke:#e9cf86;stroke-width:1.2;opacity:.9}
+.pisca .luz{fill:#fff6d6}
+.pisca .brilho{fill:url(#piscaBrilho)}
+.pisca g{animation:piscar 2.6s ease-in-out infinite}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:.45}}
+.neve{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.neve svg{position:absolute;top:-6vh;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(140,150,170,.45));animation:cair linear infinite}
+@keyframes cair{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(var(--balanco),55vh,0) rotate(180deg)}
+  100%{transform:translate3d(0,112vh,0) rotate(360deg)}
+}
+@media (prefers-reduced-motion:reduce){.neve{display:none}}
 
 /* ---------- grade de blocos ---------- */
 .grade{display:grid;gap:22px;margin-top:44px}
