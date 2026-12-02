@@ -240,6 +240,8 @@ h1 span{display:block}
 }
 .pisca-topo{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;transition:opacity .3s}
 .topo.rolou .pisca-topo{opacity:0}
+/* quadro branco atrás da estrela e do nome, para os fios do pisca passarem por trás */
+.topo .logo{position:relative;background:#fff;border-radius:18px;padding:8px 14px;margin:-8px -14px}
 .pisca-topo .fio{height:100%;top:0}
 .pisca .fio svg{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);overflow:visible;
   filter:drop-shadow(0 0 2.5px rgba(255,186,60,.95)) drop-shadow(0 0 9px rgba(255,200,90,.65))}
