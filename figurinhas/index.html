@@ -227,11 +227,10 @@ button.tema:hover{transform:translateY(-3px)}
 .cabeca p:not(.rotulo){margin:10px 0 0;font-size:15px;color:var(--tinta-2)}
 
 /* início: "Olá, nome", boas-vindas, buscador com lupa e categorias em quadradinhos coloridos */
-.ola{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:6px}
+.ola{margin-top:6px}
 .ola h1{font-family:var(--sans);font-size:clamp(26px,7.4vw,34px);font-weight:700;text-transform:none;letter-spacing:-.01em;line-height:1.15}
-.ola p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:var(--tinta-2)}
-.ola-foto{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--rosa);color:var(--tinta);font:700 21px var(--sans);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 4px #ffe0f3;transition:transform .2s}
-.ola-foto:hover{transform:scale(1.05)}
+.ola p{margin:6px 0 0;font-size:clamp(12px,3.95vw,15.5px);line-height:1.45;color:var(--tinta-2);white-space:nowrap}
+.ola p b{color:var(--tinta);font-weight:600}
 .pedir-nome{margin-top:18px;padding:16px;border-radius:20px;background:var(--manteiga)}
 .pedir-nome label{display:block;font-size:13.5px;font-weight:700;margin-bottom:10px}
 .pedir-nome input{flex:1;min-width:0;border:2px solid var(--tinta);border-radius:999px;padding:11px 16px;background:#fff;font:500 15px var(--sans);color:var(--tinta)}
@@ -328,7 +327,6 @@ button.quadro:hover{transform:translateY(-3px)}
   .quadro strong{font-size:14px}
   .ola h1{font-size:44px}
   .ola p{font-size:17px}
-  .ola-foto{width:64px;height:64px;font-size:26px}
   .buscador{max-width:620px}
   .pedir-nome{max-width:620px}
   .cat-card .emoji{font-size:42px}
@@ -525,6 +523,7 @@ button.quadro:hover{transform:translateY(-3px)}
     <button type="button" data-aba="inicio"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Início</button>
     <button type="button" data-aba="temas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Temas</button>
     <button type="button" data-aba="favoritos"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favoritos</button>
+    <button type="button" data-aba="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.8 3.7-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg>Perfil</button>
     </nav>
     <button type="button" class="cab-sair" data-acao="sair">Sair</button>
   </header>
@@ -533,6 +532,7 @@ button.quadro:hover{transform:translateY(-3px)}
     <button type="button" data-aba="inicio"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Início</button>
     <button type="button" data-aba="temas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Temas</button>
     <button type="button" data-aba="favoritos"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favoritos</button>
+    <button type="button" data-aba="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.8 3.7-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg>Perfil</button>
   </div></nav>
 </div>
 
@@ -630,7 +630,7 @@ let abaAtual = "inicio";
 function irPara(aba, ...args) {
   abaAtual = aba === "categoria" || aba === "tema" ? "temas" : aba;
   document.querySelectorAll("#app [data-aba]").forEach(b => b.classList.toggle("ativo", b.dataset.aba === abaAtual));
-  ({inicio: telaInicio, temas: telaTemas, categoria: telaCategoria, tema: telaTema, favoritos: telaFavoritos})[aba](...args);
+  ({inicio: telaInicio, perfil: telaPerfil, temas: telaTemas, categoria: telaCategoria, tema: telaTema, favoritos: telaFavoritos})[aba](...args);
   $("rolagem").scrollTop = 0; window.scrollTo(0, 0);
 }
 document.querySelectorAll(".app-cab, .app-nav").forEach(el => el.addEventListener("click", e => {
@@ -670,7 +670,6 @@ async function encherFila(filaId, pares, vazio) {
 // início: "Olá, nome" (o nome fica guardado neste celular), buscador e categorias em quadradinhos coloridos
 const pasteis = ["#fde3ec", "#fbe7d6", "#e7e4fb", "#dff3e6", "#dceafb", "#fff2c2"];
 const nomePessoa = () => (guardar.ler("figurinhas-nome") || "").trim();
-let editarNome = false;
 const quadroCategoria = (cat, i) => {
   const ok = totalCat(cat) > 0;
   return `<${ok ? 'button type="button"' : "div"} class="quadro" style="--fundo:${pasteis[i % pasteis.length]}" ${ok ? `data-cat="${i}"` : ""}>
@@ -678,10 +677,28 @@ const quadroCategoria = (cat, i) => {
 };
 function topoInicio() {
   const nome = nomePessoa();
-  return `<div class="ola"><div><h1>Olá${nome ? ", " + esc(nome) : ""}! 👋</h1><p>Seja bem-vinda ao seu pack de figurinhas ♡</p></div>
-    <button type="button" class="ola-foto" data-acao="nome" aria-label="Mudar meu nome">${nome ? esc(nome[0].toUpperCase()) : "♡"}</button></div>
-    ${!nome || editarNome ? `<form class="pedir-nome" id="pedir-nome"><label for="campo-nome">Como você quer ser chamada?</label><div class="linha-campo"><input id="campo-nome" maxlength="24" placeholder="seu nome" autocomplete="given-name" value="${esc(nome)}"><button type="submit">Salvar</button></div></form>` : ""}
+  return `<div class="ola"><h1>Olá${nome ? ", " + esc(nome) : ""}!</h1><p>Seja bem-vinda ao seu pack de figurinhas ♡</p></div>
+    ${nome ? "" : formNome("Como você quer ser chamada?", "")}
     <label class="buscador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="busca-inicio" placeholder="Buscar figurinhas…" autocomplete="off" aria-label="Buscar figurinhas"></label>`;
+}
+// caixinha do nome: aparece no início só até a pessoa salvar; depois o nome muda na aba Perfil
+const formNome = (titulo, nome) => `<form class="pedir-nome" id="pedir-nome"><label for="campo-nome">${titulo}</label><div class="linha-campo"><input id="campo-nome" maxlength="24" placeholder="seu nome" autocomplete="given-name" value="${esc(nome)}"><button type="submit">Salvar</button></div></form>`;
+function ligarFormNome(depois) {
+  const f = $("pedir-nome"); if (!f) return;
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const nome = $("campo-nome").value.trim().replace(/\s+/g, " ");
+    if (!nome) return $("campo-nome").focus();
+    guardar.gravar("figurinhas-nome", nome); depois();
+  });
+}
+// aba Perfil: trocar o nome e sair do pack
+function telaPerfil() {
+  const nome = nomePessoa();
+  tela.innerHTML = `<div class="ola"><h1>Meu perfil</h1><p>${nome ? "Você está como <b>" + esc(nome) + "</b> ♡" : "Conte como quer ser chamada ♡"}</p></div>
+    ${formNome(nome ? "Trocar meu nome" : "Como você quer ser chamada?", nome)}
+    <button type="button" class="faixa-ajuda perfil-sair" data-acao="sair"><i>🚪</i><span><strong>Sair do pack</strong><small>Para entrar de novo, é só usar a sua senha.</small></span></button>`;
+  ligarFormNome(() => { telaPerfil(); avisar("Nome salvo ♡"); });
 }
 // busca nos nomes dos temas e das pastas de dentro
 const normalizar = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -719,13 +736,7 @@ function telaInicio() {
     $("achados").hidden = !q; $("inicio-resto").hidden = !!q;
     if (q) $("achados").innerHTML = acharTemas(q);
   });
-  const formNome = $("pedir-nome");
-  if (formNome) formNome.addEventListener("submit", e => {
-    e.preventDefault();
-    const nome = $("campo-nome").value.trim().replace(/\s+/g, " ");
-    if (!nome) return $("campo-nome").focus();
-    guardar.gravar("figurinhas-nome", nome); editarNome = false; telaInicio();
-  });
+  ligarFormNome(telaInicio);
 }
 // nome do tema: " - " na pasta vira subtítulo (ex.: "Dias da semana - (segunda a domingo)"); " _ " quebra a linha (ex.: "Clima e _ Tempo")
 const nomeTema = nome => { const [a, ...b] = nome.split(" - "); return esc(a).split(" _ ").join("<br>") + (b.length ? `<span class="sub">${esc(b.join(" - "))}</span>` : ""); };
@@ -882,7 +893,6 @@ tela.addEventListener("click", e => {
   }
   if (el.dataset.rolar) { const f = $(el.dataset.rolar); return f.scrollBy({left: el.dataset.lado * f.clientWidth * 0.8}); }
   if (el.dataset.acao === "sair") return sair();
-  if (el.dataset.acao === "nome") { editarNome = !editarNome; telaInicio(); if (editarNome) $("campo-nome").focus(); return; }
   if (el.dataset.acao === "ajuda") return $("ajuda").hidden = !$("ajuda").hidden;
   if (el.dataset.ir) return irPara(el.dataset.ir);
   if (el.dataset.tema !== undefined) return irPara("tema", +el.dataset.cat, +el.dataset.tema);
