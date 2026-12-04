@@ -563,7 +563,7 @@ const guardar = {
 };
 
 // ---------- tranca: tudo fica em arquivos .bin que só abrem com a senha ----------
-let senha = "", indice = [], brindes = 0;
+let senha = "", indice = [], brindes = 0, recentes = [];
 async function abrir(arquivo) {
   const resp = await fetch(arquivo, {cache: "no-cache"});
   if (!resp.ok) throw new Error("sem arquivo");
@@ -594,6 +594,7 @@ async function entrar(s) {
   const dados = JSON.parse(await abrir("area.bin"));
   indice = Array.isArray(dados) ? dados : dados.categorias;
   brindes = Array.isArray(dados) ? 0 : (dados.brindes || 0);
+  recentes = Array.isArray(dados) ? [] : (dados.recentes || []);
   marcarEscuros();
   guardar.gravar("figurinhas-senha", s);
   $("app").hidden = false; document.body.classList.add("no-app");
@@ -610,7 +611,7 @@ function sair() {
   guardar.apagar("figurinhas-senha");
   Object.values(cache).forEach(p => p.then(l => l.forEach(f => URL.revokeObjectURL(f.url))).catch(() => {}));
   for (const k in cache) delete cache[k];
-  senha = ""; indice = []; brindes = 0;
+  senha = ""; indice = []; brindes = 0; recentes = [];
   $("app").hidden = true; document.body.classList.remove("no-app");
 }
 // quem já entrou neste celular abre direto
@@ -717,6 +718,7 @@ function telaInicio() {
     `<div class="quadros" id="fila-cats">${indice.map(quadroCategoria).join("")}</div>` +
     tituloFila("Meus favoritos", "fila-favs", favs.length ? "favoritos" : "", "Ver todos") +
     `<div class="fila" id="fila-favs">${favs.length ? '<p class="carregando">Abrindo…</p>' : ""}</div>` +
+    (recentes.length ? tituloFila("Adicionados recentemente", "fila-recentes", "", "") + `<div class="fila" id="fila-recentes"><p class="carregando">Abrindo…</p></div>` : "") +
     tituloFila("Brindes", "fila-brindes", "", "") +
     `<div class="fila" id="fila-brindes">${brindes ? '<p class="carregando">Abrindo…</p>' : ""}</div>
     <button type="button" class="faixa-ajuda" data-acao="ajuda"><i>✨</i><span><strong>Como usar nos stories</strong><small>Copiar, colar e salvar no celular, passo a passo.</small></span></button>
@@ -728,6 +730,8 @@ function telaInicio() {
       <li>Dica: no Safari ou no Chrome, toque em compartilhar e em <b>Adicionar à Tela de Início</b> para abrir o pack como um app.</li>
     </ol></div></div>`;
   encherFila("fila-favs", favs, '<div class="vazio">Toque no ♡ de uma figurinha para guardar aqui as que você mais usa.</div>');
+  // adicionadas recentemente: até 8 figurinhas de cada pasta nova, 16 no total
+  if (recentes.length) encherFila("fila-recentes", recentes.flatMap(id => Array.from({length: 8}, (_, n) => [id, n])).slice(0, 16), "");
   encherFila("fila-brindes", Array.from({length: brindes}, (_, n) => ["brindes", n]),
     '<div class="brinde-vazio" style="flex:1"><i>🎁</i><span><strong>Em breve</strong>Presentinhos extras para você usar nos stories ♡</span></div>');
   const busca = $("busca-inicio");
