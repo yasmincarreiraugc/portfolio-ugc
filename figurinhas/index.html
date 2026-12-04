@@ -226,6 +226,32 @@ button.tema:hover{transform:translateY(-3px)}
 .cabeca h2{font-size:clamp(38px,11vw,56px);margin-top:8px}
 .cabeca p:not(.rotulo){margin:10px 0 0;font-size:15px;color:var(--tinta-2)}
 
+/* início: "Olá, nome", boas-vindas, buscador com lupa e categorias em quadradinhos coloridos */
+.ola{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:6px}
+.ola h1{font-family:var(--sans);font-size:clamp(26px,7.4vw,34px);font-weight:700;text-transform:none;letter-spacing:-.01em;line-height:1.15}
+.ola p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:var(--tinta-2)}
+.ola-foto{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--rosa);color:var(--tinta);font:700 21px var(--sans);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 4px #ffe0f3;transition:transform .2s}
+.ola-foto:hover{transform:scale(1.05)}
+.pedir-nome{margin-top:18px;padding:16px;border-radius:20px;background:var(--manteiga)}
+.pedir-nome label{display:block;font-size:13.5px;font-weight:700;margin-bottom:10px}
+.pedir-nome input{flex:1;min-width:0;border:2px solid var(--tinta);border-radius:999px;padding:11px 16px;background:#fff;font:500 15px var(--sans);color:var(--tinta)}
+.pedir-nome input:focus{outline:3px solid var(--rosa);outline-offset:1px}
+.pedir-nome button{flex:none;border:0;border-radius:999px;padding:0 20px;background:var(--tinta);color:#fff;font:700 14px var(--sans);cursor:pointer}
+.buscador{display:flex;align-items:center;gap:12px;margin:22px 0 0;padding:15px 18px;border:1.5px solid #f6cfe5;border-radius:20px;background:#fff;box-shadow:0 10px 24px -18px rgba(224,86,159,.6);cursor:text}
+.buscador:focus-within{border-color:var(--rosa-forte)}
+.buscador svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--tinta-2);stroke-width:2;stroke-linecap:round}
+.buscador input{flex:1;min-width:0;border:0;outline:none;background:none;font:500 15px var(--sans);color:var(--tinta);-webkit-appearance:none;appearance:none}
+.buscador input::placeholder{color:#a49d97}
+.ola-achados{margin-top:18px}
+.quadros{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none;scroll-behavior:smooth}
+.quadros::-webkit-scrollbar{display:none}
+.quadro{flex:none;width:94px;min-height:108px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 6px 12px;border:0;border-radius:20px;background:var(--fundo);text-align:center;font:inherit;color:inherit}
+button.quadro{cursor:pointer;transition:transform .2s}
+button.quadro:hover{transform:translateY(-3px)}
+.quadro .emoji{font-size:30px;line-height:1}
+.quadro strong{font-size:12px;font-weight:600;line-height:1.25}
+.quadro small{font-size:10.5px;color:var(--tinta-2)}
+
 /* grade de figurinhas */
 .grade-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fig{position:relative;aspect-ratio:1;border:0;padding:8px;border-radius:16px;background:var(--caixa);cursor:pointer;transition:transform .2s}
@@ -296,6 +322,15 @@ button.tema:hover{transform:translateY(-3px)}
   .app-titulo h2{font-size:40px}
   .fila{margin:0;padding:4px 0 10px;scroll-padding-inline:0}
   .cat-card{width:178px;min-height:180px}
+  .quadros{margin:0;padding:4px 0 10px;scroll-padding-inline:0}
+  .quadro{width:132px;min-height:142px;border-radius:24px}
+  .quadro .emoji{font-size:40px}
+  .quadro strong{font-size:14px}
+  .ola h1{font-size:44px}
+  .ola p{font-size:17px}
+  .ola-foto{width:64px;height:64px;font-size:26px}
+  .buscador{max-width:620px}
+  .pedir-nome{max-width:620px}
   .cat-card .emoji{font-size:42px}
   .cat-card strong{font-size:15px}
   .fila .fig{width:150px}
@@ -632,16 +667,41 @@ async function encherFila(filaId, pares, vazio) {
   if (abaAtual === "inicio" && $(filaId)) $(filaId).replaceChildren(...itens);
 }
 
+// início: "Olá, nome" (o nome fica guardado neste celular), buscador e categorias em quadradinhos coloridos
+const pasteis = ["#fde3ec", "#fbe7d6", "#e7e4fb", "#dff3e6", "#dceafb", "#fff2c2"];
+const nomePessoa = () => (guardar.ler("figurinhas-nome") || "").trim();
+let editarNome = false;
+const quadroCategoria = (cat, i) => {
+  const ok = totalCat(cat) > 0;
+  return `<${ok ? 'button type="button"' : "div"} class="quadro" style="--fundo:${pasteis[i % pasteis.length]}" ${ok ? `data-cat="${i}"` : ""}>
+    <span class="emoji">${esc(cat.icone || "★")}</span><strong>${esc(cat.nome)}</strong>${ok ? "" : "<small>em breve</small>"}</${ok ? "button" : "div"}>`;
+};
+function topoInicio() {
+  const nome = nomePessoa();
+  return `<div class="ola"><div><h1>Olá${nome ? ", " + esc(nome) : ""}! 👋</h1><p>Seja bem-vinda ao seu pack de figurinhas ♡</p></div>
+    <button type="button" class="ola-foto" data-acao="nome" aria-label="Mudar meu nome">${nome ? esc(nome[0].toUpperCase()) : "♡"}</button></div>
+    ${!nome || editarNome ? `<form class="pedir-nome" id="pedir-nome"><label for="campo-nome">Como você quer ser chamada?</label><div class="linha-campo"><input id="campo-nome" maxlength="24" placeholder="seu nome" autocomplete="given-name" value="${esc(nome)}"><button type="submit">Salvar</button></div></form>` : ""}
+    <label class="buscador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="busca-inicio" placeholder="Buscar figurinhas…" autocomplete="off" aria-label="Buscar figurinhas"></label>`;
+}
+// busca nos nomes dos temas e das pastas de dentro
+const normalizar = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function acharTemas(texto) {
+  const q = normalizar(texto.trim()), achados = [];
+  indice.forEach((cat, i) => cat.temas.forEach((t, j) => {
+    if (normalizar(t.nome.replace(/ _ /g, " ") + " " + cat.nome + " " + (t.nomesDentro || "")).includes(q)) achados.push(cartaoTema(cat, i)(t, j));
+  }));
+  return achados.length ? `<div class="temas-lista">${achados.join("")}</div>` : `<div class="vazio">Nenhuma figurinha com esse nome ainda ♡</div>`;
+}
+
 function telaInicio() {
   const favs = lerFavs().slice(0, 15).map(c => { const [id, n] = c.split(":"); return [id, +n]; });
-  tela.innerHTML = topoApp() +
+  tela.innerHTML = topoInicio() + `<div class="ola-achados" id="achados" hidden></div><div id="inicio-resto">` +
     tituloFila("Categorias", "fila-cats", "temas", "Ver todas") +
-    `<div class="fila" id="fila-cats">${indice.map(cartaoFila).join("")}</div>` +
+    `<div class="quadros" id="fila-cats">${indice.map(quadroCategoria).join("")}</div>` +
     tituloFila("Meus favoritos", "fila-favs", favs.length ? "favoritos" : "", "Ver todos") +
     `<div class="fila" id="fila-favs">${favs.length ? '<p class="carregando">Abrindo…</p>' : ""}</div>` +
     tituloFila("Brindes", "fila-brindes", "", "") +
     `<div class="fila" id="fila-brindes">${brindes ? '<p class="carregando">Abrindo…</p>' : ""}</div>
-    <button type="button" class="faixa-ajuda" data-acao="ajuda"><i>✨</i><span><strong>Como usar nos stories</strong><small>Copiar, colar e salvar no celular, passo a passo.</small></span></button>
     <button type="button" class="faixa-ajuda" data-acao="ajuda"><i>✨</i><span><strong>Como usar nos stories</strong><small>Copiar, colar e salvar no celular, passo a passo.</small></span></button>
     <div class="ajuda" id="ajuda" hidden><ol>
       <li>Toque na figurinha e depois em <b>Copiar figurinha</b>.</li>
@@ -649,10 +709,23 @@ function telaInicio() {
       <li>Toque na tela, como se fosse escrever, e escolha <b>Colar</b>. Dá para aumentar, girar e mudar de lugar.</li>
       <li>Se o seu celular não deixar colar, toque em <b>Salvar</b> e use o ícone de figurinhas do story para escolher a imagem da galeria.</li>
       <li>Dica: no Safari ou no Chrome, toque em compartilhar e em <b>Adicionar à Tela de Início</b> para abrir o pack como um app.</li>
-    </ol></div>`;
+    </ol></div></div>`;
   encherFila("fila-favs", favs, '<div class="vazio">Toque no ♡ de uma figurinha para guardar aqui as que você mais usa.</div>');
   encherFila("fila-brindes", Array.from({length: brindes}, (_, n) => ["brindes", n]),
     '<div class="brinde-vazio" style="flex:1"><i>🎁</i><span><strong>Em breve</strong>Presentinhos extras para você usar nos stories ♡</span></div>');
+  const busca = $("busca-inicio");
+  busca.addEventListener("input", () => {
+    const q = busca.value.trim();
+    $("achados").hidden = !q; $("inicio-resto").hidden = !!q;
+    if (q) $("achados").innerHTML = acharTemas(q);
+  });
+  const formNome = $("pedir-nome");
+  if (formNome) formNome.addEventListener("submit", e => {
+    e.preventDefault();
+    const nome = $("campo-nome").value.trim().replace(/\s+/g, " ");
+    if (!nome) return $("campo-nome").focus();
+    guardar.gravar("figurinhas-nome", nome); editarNome = false; telaInicio();
+  });
 }
 // nome do tema: " - " na pasta vira subtítulo (ex.: "Dias da semana - (segunda a domingo)"); " _ " quebra a linha (ex.: "Clima e _ Tempo")
 const nomeTema = nome => { const [a, ...b] = nome.split(" - "); return esc(a).split(" _ ").join("<br>") + (b.length ? `<span class="sub">${esc(b.join(" - "))}</span>` : ""); };
@@ -809,6 +882,7 @@ tela.addEventListener("click", e => {
   }
   if (el.dataset.rolar) { const f = $(el.dataset.rolar); return f.scrollBy({left: el.dataset.lado * f.clientWidth * 0.8}); }
   if (el.dataset.acao === "sair") return sair();
+  if (el.dataset.acao === "nome") { editarNome = !editarNome; telaInicio(); if (editarNome) $("campo-nome").focus(); return; }
   if (el.dataset.acao === "ajuda") return $("ajuda").hidden = !$("ajuda").hidden;
   if (el.dataset.ir) return irPara(el.dataset.ir);
   if (el.dataset.tema !== undefined) return irPara("tema", +el.dataset.cat, +el.dataset.tema);
