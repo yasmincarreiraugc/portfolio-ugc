@@ -348,7 +348,7 @@ button.quadro:hover{transform:translateY(-3px)}
   .ola h1{font-size:44px}
   .ola p{font-size:17px}
   .buscador{max-width:620px}
-  .pedir-nome{max-width:620px}
+  .pedir-nome,.assin,.sugestao{max-width:620px}
   .cat-card .emoji{font-size:42px}
   .cat-card strong{font-size:15px}
   .fila .fig{width:150px}
@@ -484,7 +484,7 @@ button.quadro:hover{transform:translateY(-3px)}
       <div class="vantagens">
         <div class="vantagem"><i style="--c:#fde3f2"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11.5 18h1"/></svg></i><h3>Android e iPhone</h3><p>Funciona em qualquer celular, direto no navegador.</p></div>
         <div class="vantagem"><i style="--c:#dbeafc"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></i><h3>Copiar e colar</h3><p>Toque em copiar e cole por cima da foto no story.</p></div>
-        <div class="vantagem"><i style="--c:var(--manteiga)"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><h3>Acesso rápido</h3><p>Você recebe a senha assim que o pagamento é confirmado.</p></div>
+        <div class="vantagem"><i style="--c:var(--manteiga)"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><h3>Acesso rápido</h3><p>Você recebe o seu código de acesso assim que o pagamento é confirmado.</p></div>
         <div class="vantagem"><i style="--c:#fde3f2"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></i><h3>Seus favoritos</h3><p>Marque as que você mais usa e ache rapidinho.</p></div>
       </div>
     </section>
@@ -509,23 +509,23 @@ button.quadro:hover{transform:translateY(-3px)}
         <form class="login" id="form-login" autocomplete="off">
           <p class="rotulo">Área de quem comprou</p>
           <h3>Já comprou? <span class="marca">Entre aqui</span></h3>
-          <p class="quadro-sub">Use a senha que você recebeu depois da compra para abrir o seu pack.</p>
-          <label for="senha">Senha de acesso</label>
+          <p class="quadro-sub">Use o código de acesso que você recebeu depois da compra para abrir o seu pack.</p>
+          <label for="senha">Código de acesso</label>
           <div class="linha-campo">
-            <input id="senha" type="password" required placeholder="digite sua senha">
+            <input id="senha" type="password" required placeholder="digite seu código">
             <button type="submit" id="btn-entrar">Entrar</button>
           </div>
           <p class="erro" id="erro" role="alert"></p>
-          <small>Não recebeu ou esqueceu a senha? Me chama no WhatsApp que eu te mando.</small>
+          <small>Não recebeu ou esqueceu o código? Me chama no WhatsApp que eu te mando.</small>
         </form>
         <div class="comprar">
           <p class="rotulo">Ainda não tem?</p>
           <h3>Quero adquirir <span class="marca-branca">meu pack</span></h3>
-          <p class="quadro-sub">Me chama no WhatsApp que eu te explico como comprar e te mando a senha de acesso.</p>
+          <p class="quadro-sub">Me chama no WhatsApp que eu te explico como comprar e te mando o seu código de acesso.</p>
           <p class="rotulo-campo" aria-hidden="true">&nbsp;</p>
           <a class="btn btn-rosa js-whats" href="https://wa.me/5513997973883" target="_blank" rel="noopener">Chamar no WhatsApp <span class="seta">→</span></a>
           <p class="erro" aria-hidden="true"></p>
-          <small>A compra é feita direto comigo pelo WhatsApp. Lá eu tiro suas dúvidas e te mando a senha assim que o pagamento for confirmado.</small>
+          <small>A compra é feita direto comigo pelo WhatsApp. Lá eu tiro suas dúvidas e te mando o seu código de acesso assim que o pagamento for confirmado.</small>
         </div>
       </div>
     </section>
