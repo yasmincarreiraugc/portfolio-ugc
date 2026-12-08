@@ -625,12 +625,13 @@ function sair() {
   guardar.apagar("figurinhas-senha");
   Object.values(cache).forEach(p => p.then(l => l.forEach(f => URL.revokeObjectURL(f.url))).catch(() => {}));
   for (const k in cache) delete cache[k];
-  senha = ""; indice = []; brindes = 0; recentes = [];
+  senha = ""; indice = []; brindes = 0; recentes = []; assinatura = null;
   $("app").hidden = true; document.body.classList.remove("no-app");
 }
+const avisoErro = e => e && e.vence ? `Seu acesso venceu em ${dataBR(e.vence)}. Me chama no WhatsApp para renovar ♡` : "Código incorreto. Confira e tente de novo.";
 // quem já entrou neste celular abre direto
 const salva = guardar.ler("figurinhas-senha");
-if (salva) entrar(salva).catch(() => guardar.apagar("figurinhas-senha"));
+if (salva) entrar(salva).catch(e => { guardar.apagar("figurinhas-senha"); if (e && e.vence) erro.textContent = avisoErro(e); });
 
 // ---------- telas do app ----------
 const cores = ["var(--rosa)", "var(--ceu)", "var(--manteiga)"];
