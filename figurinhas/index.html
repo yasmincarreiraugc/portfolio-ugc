@@ -589,8 +589,22 @@ async function figurinhasDoTema(id) {
 
 // ---------- entrar e sair ----------
 const form = $("form-login"), campo = $("senha"), erro = $("erro"), btn = $("btn-entrar");
+// código da cliente (16 letras/números, ex.: K7P2-QX4M-P2WT-9RHC): abre acessos/<4 primeiras>.bin,
+// que traz a senha do pack, a data da compra e o vencimento (1 ano). A senha antiga do pack continua valendo.
+const dataLocal = t => { const [a, m, d] = t.split("-").map(Number); return new Date(a, m - 1, d); };
+const dataBR = t => dataLocal(t).toLocaleDateString("pt-BR");
 async function entrar(s) {
-  senha = s;
+  const cod = s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  assinatura = null; senha = s;
+  if (cod.length === 16) {
+    let a = null;
+    try { a = JSON.parse(await abrir("acessos/" + cod.slice(0, 4).toLowerCase() + ".bin", cod)); } catch (_) {}
+    if (a) {
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      if (hoje > dataLocal(a.v)) { const e = new Error("vencido"); e.vence = a.v; throw e; }
+      senha = a.s; assinatura = a;
+    }
+  }
   const dados = JSON.parse(await abrir("area.bin"));
   indice = Array.isArray(dados) ? dados : dados.categorias;
   brindes = Array.isArray(dados) ? 0 : (dados.brindes || 0);
