@@ -563,12 +563,12 @@ const guardar = {
 };
 
 // ---------- tranca: tudo fica em arquivos .bin que só abrem com a senha ----------
-let senha = "", indice = [], brindes = 0, recentes = [];
-async function abrir(arquivo) {
+let senha = "", indice = [], brindes = 0, recentes = [], assinatura = null;
+async function abrir(arquivo, chaveTexto = senha) {
   const resp = await fetch(arquivo, {cache: "no-cache"});
   if (!resp.ok) throw new Error("sem arquivo");
   const dados = new Uint8Array(await resp.arrayBuffer());
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(chaveTexto), "PBKDF2", false, ["deriveBits"]);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: dados.slice(8, 16), iterations: 200000}, base, 384));
   const chave = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, ["decrypt"]);
   return new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-CBC", iv: bits.slice(32, 48)}, chave, dados.slice(16)));
