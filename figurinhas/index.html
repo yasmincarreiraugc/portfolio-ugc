@@ -708,13 +708,41 @@ function ligarFormNome(depois) {
     guardar.gravar("figurinhas-nome", nome); depois();
   });
 }
-// aba Perfil: trocar o nome e sair do pack
+// aba Perfil: assinatura (compra e prazo de 1 ano), nome, sugestões de figurinhas e sair do pack
+const whats = texto => "https://wa.me/5513997973883?text=" + encodeURIComponent(texto);
+function cartaoAssinatura() {
+  if (!assinatura) return `<div class="assin"><p class="assin-rotulo">Minha assinatura</p><h2>Pack de figurinhas</h2>
+    <p class="assin-nota">Para ver aqui a data da sua compra e o prazo do seu acesso, peça o seu código pessoal no <a href="${whats("Oi, Yasmin! Quero o meu código pessoal do pack de figurinhas.")}" target="_blank" rel="noopener">WhatsApp</a> ♡</p></div>`;
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const ini = dataLocal(assinatura.c), fim = dataLocal(assinatura.v), dia = 864e5;
+  const faltam = Math.max(0, Math.round((fim - hoje) / dia)), total = Math.round((fim - ini) / dia) || 365;
+  const usado = Math.min(100, Math.max(0, 100 - faltam / total * 100));
+  const acabando = faltam <= 30;
+  return `<div class="assin"><p class="assin-rotulo">Minha assinatura</p><h2>Pack de figurinhas <span class="assin-selo">${acabando ? "acabando" : "ativa"}</span></h2>
+    <dl><div><dt>Data da compra</dt><dd>${dataBR(assinatura.c)}</dd></div><div><dt>Acesso até</dt><dd>${dataBR(assinatura.v)}</dd></div></dl>
+    <div class="assin-barra" aria-hidden="true"><i style="width:${usado.toFixed(1)}%"></i></div>
+    <p class="assin-nota">${faltam === 0 ? "Seu acesso termina hoje." : "Faltam <b>" + plural(faltam, "dia", "dias") + "</b> de acesso."} O pack vale por 1 ano a partir da data da compra.
+    ${acabando ? `<a href="${whats("Oi, Yasmin! Quero renovar o meu pack de figurinhas.")}" target="_blank" rel="noopener">Renovar pelo WhatsApp →</a>` : ""}</p></div>`;
+}
 function telaPerfil() {
   const nome = nomePessoa();
   tela.innerHTML = `<div class="ola"><h1>Meu perfil</h1><p>${nome ? "Você está como <b>" + esc(nome) + "</b> ♡" : "Conte como quer ser chamada ♡"}</p></div>
+    ${cartaoAssinatura()}
     ${formNome(nome ? "Trocar meu nome" : "Como você quer ser chamada?", nome)}
-    <button type="button" class="faixa-ajuda perfil-sair" data-acao="sair"><i>🚪</i><span><strong>Sair do pack</strong><small>Para entrar de novo, é só usar a sua senha.</small></span></button>`;
+    <form class="sugestao" id="sugestao"><label for="campo-sugestao">Sugestões de figurinhas</label>
+      <p>Sentiu falta de alguma figurinha? Me conta qual você quer ver no pack ♡</p>
+      <textarea id="campo-sugestao" rows="3" maxlength="500" placeholder="Ex.: figurinhas de aniversário de casamento"></textarea>
+      <button type="submit">Enviar sugestão <span>→</span></button></form>
+    <button type="button" class="faixa-ajuda perfil-sair" data-acao="sair"><i>🚪</i><span><strong>Sair do pack</strong><small>Para entrar de novo, é só usar o seu código.</small></span></button>`;
   ligarFormNome(() => { telaPerfil(); avisar("Nome salvo ♡"); });
+  $("sugestao").addEventListener("submit", e => {
+    e.preventDefault();
+    const texto = $("campo-sugestao").value.trim();
+    if (!texto) return $("campo-sugestao").focus();
+    const quem = nomePessoa() || (assinatura && assinatura.n) || "";
+    window.open(whats(`Oi, Yasmin! Tenho uma sugestão de figurinha para o pack:\n\n${texto}${quem ? "\n\n— " + quem : ""}`), "_blank", "noopener");
+    $("campo-sugestao").value = ""; avisar("Obrigada pela sugestão ♡");
+  });
 }
 // busca nos nomes dos temas e das pastas de dentro
 const normalizar = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
