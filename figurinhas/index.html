@@ -618,7 +618,7 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   erro.textContent = ""; btn.disabled = true; btn.textContent = "Abrindo…";
   try { await entrar(campo.value.trim()); campo.value = ""; }
-  catch (_) { erro.textContent = "Senha incorreta. Confira e tente de novo."; }
+  catch (e) { erro.textContent = avisoErro(e); }
   btn.disabled = false; btn.textContent = "Entrar";
 });
 function sair() {
